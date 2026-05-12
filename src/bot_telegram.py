@@ -19,6 +19,9 @@ historiales = {}
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("¡Hola! Soy tu agente de IA. ¿En qué te puedo ayudar?")
 
+async def foto_polla(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("8======D")
+
 async def responder(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_id = update.message.from_user.id
     texto = update.message.text
@@ -33,6 +36,14 @@ async def responder(update: Update, context: ContextTypes.DEFAULT_TYPE):
     historiales[user_id].append(AIMessage(content=respuesta.content))
 
     await update.message.reply_text(respuesta.content)
+
+async def valores_ahora(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    valores = obtener_valores()
+    mensaje = (
+        f"💵 Dólar: ${valores['dolar']:,.2f}\n"
+        f"📈 UF: ${valores['uf']:,.2f}"
+    )
+    await update.message.reply_text(mensaje)
 
 async def saludo_matutino(context: ContextTypes.DEFAULT_TYPE):
     valores = obtener_valores()
@@ -56,4 +67,6 @@ if __name__ == "__main__":
     )
 
     print("Bot corriendo...")
+    app.add_handler(CommandHandler("valores", valores_ahora))
+    app.add_handler(CommandHandler("fotopolla", foto_polla))
     app.run_polling()
