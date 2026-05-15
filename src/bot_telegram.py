@@ -63,7 +63,7 @@ if __name__ == "__main__":
     # Saludo todos los días a las 8:00 AM
     app.job_queue.run_daily(
         saludo_matutino,
-        time=datetime.time(hour=8, minute=0)
+        time=datetime.time(hour=11, minute=10)
     )
 
     print("Bot corriendo...")
