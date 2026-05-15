@@ -7,6 +7,7 @@ from langchain_ollama import ChatOllama
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 from valores import obtener_valores
 import datetime
+import pytz
 
 load_dotenv()
 
@@ -62,8 +63,9 @@ if __name__ == "__main__":
 
     # Saludo todos los días a las 8:00 AM
     app.job_queue.run_daily(
+    zona = pytz.timezone("America/Santiago")
         saludo_matutino,
-        time=datetime.time(hour=11, minute=10)
+        time=datetime.time(hour=11, minute=25, tzinfo=zona)
     )
 
     print("Bot corriendo...")
