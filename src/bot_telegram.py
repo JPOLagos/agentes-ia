@@ -21,7 +21,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("¡Hola! Soy tu agente de IA. ¿En qué te puedo ayudar?")
 
 async def foto_polla(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("8======D")
+    await update.message.reply_text("Te AMO")
 
 async def responder(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_id = update.message.from_user.id
