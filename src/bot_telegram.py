@@ -62,10 +62,10 @@ if __name__ == "__main__":
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, responder))
 
     # Saludo todos los días a las 8:00 AM
-    app.job_queue.run_daily(
     zona = pytz.timezone("America/Santiago")
+    app.job_queue.run_daily(
         saludo_matutino,
-        time=datetime.time(hour=11, minute=30, tzinfo=zona)
+        time=datetime.time(hour=11, minute=32, tzinfo=zona)
     )
 
     print("Bot corriendo...")
