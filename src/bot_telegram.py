@@ -65,7 +65,7 @@ if __name__ == "__main__":
     app.job_queue.run_daily(
     zona = pytz.timezone("America/Santiago")
         saludo_matutino,
-        time=datetime.time(hour=11, minute=25, tzinfo=zona)
+        time=datetime.time(hour=11, minute=30, tzinfo=zona)
     )
 
     print("Bot corriendo...")
