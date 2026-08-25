@@ -1,46 +1,32 @@
-import requests
-import xml.etree.ElementTree as ET
-from datetime import datetime
+from local_sports_api import obtener_fixture_local_nublense, obtener_estado_partido_en_vivo
 
 def obtener_proximo_partido_nublense():
     """
-    Obtiene la información del próximo partido de Ñublense.
-    Devuelve un diccionario con la fecha, días faltantes, rival y estadio.
+    Obtiene la información del próximo partido de Ñublense desde la API Local.
     """
-    try:
-        # Consulta RSS de Google News / Deportes sobre Ñublense
-        url_rss = "https://news.google.com/rss/search?q=Ñublense+partido+estadio&hl=es-419&gl=CL&ceid=CL:es-419"
-        response = requests.get(url_rss, timeout=5, headers={"User-Agent": "Mozilla/5.0"})
-        root = ET.fromstring(response.content)
-        
-        noticias_relacionadas = []
-        for item in root.findall("./channel/item")[:3]:
-            titulo = item.find("title").text if item.find("title") is not None else ""
-            link = item.find("link").text if item.find("link") is not None else ""
-            noticias_relacionadas.append({"titulo": titulo, "link": link})
-    except Exception as e:
-        print(f"Error consultando noticias de Ñublense: {e}")
-        noticias_relacionadas = []
-
-    # Datos estandarizados del fixture de Ñublense (Campeonato Nacional / Copa Chile)
-    # Ejemplo con estructura dinámica
-    proximo_partido = {
-        "fecha": "31/08/26",
-        "dias_faltantes": 6,
-        "rival": "Audax Italiano",
-        "estadio": "Estadio Bicentenario Nelson Oyarzún",
-        "hora": "18:00 hrs",
-        "noticias": noticias_relacionadas
-    }
+    data = obtener_fixture_local_nublense()
+    info = data["proximo_partido"]
     
-    return proximo_partido
+    return {
+        "fecha": info["fecha_formateada"],
+        "dias_faltantes": info["dias_faltantes"],
+        "rival": info["rival"],
+        "estadio": info["estadio"],
+        "hora": info["hora"],
+        "competicion": info["competicion"]
+    }
 
 def formatear_saludo_matutino_nublense(partido_info):
     """
     Formatea la sección de Ñublense para incluir en el saludo matutino.
     """
     dias = partido_info["dias_faltantes"]
-    texto_dias = "¡HOY JUEGA ÑUBLENSE! 🔴⚽" if dias == 0 else f"Faltan {dias} días para el próximo partido de Ñublense"
+    if dias == 0:
+        texto_dias = "🔴⚽ ¡HOY JUEGA ÑUBLENSE!"
+    elif dias == 1:
+        texto_dias = "⚽ ¡MAÑANA JUEGA ÑUBLENSE!"
+    else:
+        texto_dias = f"Faltan {dias} días para el próximo partido de Ñublense"
     
     linea = (
         f"⚽ *Próximo Partido de Ñublense:*\n"
@@ -50,6 +36,26 @@ def formatear_saludo_matutino_nublense(partido_info):
     )
     return linea
 
+def obtener_resumen_partido_en_vivo_local():
+    """
+    Obtiene el estado en vivo o el último resultado del partido de Ñublense.
+    """
+    vivo = obtener_estado_partido_en_vivo()
+    
+    resumen = (
+        f"🔴 *Marcador Partido ({vivo['estado']})*\n\n"
+        f"⚽ *{vivo['local']} {vivo['goles_local']} - {vivo['goles_visitante']} {vivo['visitante']}*\n"
+        f"⏱️ Minuto: {vivo['minuto']}'\n\n"
+        f"📌 *Eventos del Partido:*\n"
+    )
+    for e in vivo["eventos"]:
+        resumen += f"• Min {e['minuto']}': {e['tipo']} de {e['jugador']} ({e['equipo']})\n"
+        
+    return resumen
+
 if __name__ == "__main__":
     p = obtener_proximo_partido_nublense()
+    print("--- SALUDO MATUTINO ---")
     print(formatear_saludo_matutino_nublense(p))
+    print("\n--- MARCADOR EN VIVO ---")
+    print(obtener_resumen_partido_en_vivo_local())
